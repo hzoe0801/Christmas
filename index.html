@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For you, this Christmas</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; overflow-x: hidden; text-align: center; padding: 24px 12px; color: #fdf1dc;
+         font-family: Fraunces, Georgia, serif; background: radial-gradient(circle at 50% 65%, #2b4a7a, #111f45 50%, #070d24); }
+  h1 { font-weight: 600; font-size: clamp(1.8rem, 7vw, 2.6rem); text-shadow: 0 0 20px #ffcf7a80; }
+  #hint { margin-top: 6px; min-height: 1.5em; }
+  svg { display: block; width: min(100%, 440px, 62vh); margin: 8px auto; overflow: visible; position: relative; }
+  .sway { animation: sway 3.5s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+  .orn, #star { cursor: pointer; outline: none; }
+  .grow { transition: transform .3s cubic-bezier(.3,2,.5,1), filter .3s; }
+  .orn:hover .grow, .orn:focus-visible .grow { transform: scale(1.25); filter: drop-shadow(0 0 10px #ffe3a0); }
+  .halo { fill: url(#glow); animation: pulse 1.8s ease-in-out infinite; }
+  .opened .halo { animation: none; opacity: .15; }
+  .light { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  #star polygon { fill: #6d7698; transition: fill 1s; }
+  #star.lit polygon { fill: #ffe07a; filter: drop-shadow(0 0 12px #ffd35c); }
+  #rays { opacity: 0; transform-origin: 200px 52px; transition: opacity 1.5s; animation: spin 20s linear infinite; }
+  .lit #rays { opacity: .7; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  dialog { margin: auto; border: 0; background: none; width: min(92vw, 420px); max-height: 92vh; padding: 10px; color: #2b2233; }
+  dialog::backdrop { background: #040818d9; backdrop-filter: blur(5px); }
+  dialog[open] { animation: fly .7s cubic-bezier(.2,1.2,.4,1); }
+  @keyframes fly { from { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.1) rotate(-25deg); } }
+  .polaroid { background: #fffaf0; padding: 14px 14px 6px; transform: rotate(-2deg); box-shadow: 0 20px 50px #000a; }
+  .polaroid img, .empty { width: 100%; height: 45vh; object-fit: cover; }
+  .polaroid img { animation: develop 2s ease-out; }
+  @keyframes develop { from { filter: brightness(2.2) blur(8px) sepia(1); } }
+  .empty { display: grid; place-content: center; background: #e8dcc8; }
+  .note { font: 1.6rem/1.3 Caveat, cursive; white-space: pre-wrap; padding: 10px; }
+  button.close { font: inherit; margin-top: 16px; padding: 10px 28px; border: 0; border-radius: 30px; background: #fdf1dc; cursor: pointer; }
+
+  canvas { position: fixed; inset: 0; pointer-events: none; }
+  section { position: relative; animation: page 1s ease-out; }
+  @keyframes page { from { opacity: 0; transform: translateY(30px); } }
+  #intro { min-height: 85vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; line-height: 1.6; }
+  [hidden] { display: none !important; }
+  .bauble { width: 80px; margin: -40px auto 0; transform-origin: top; animation: sway 3s ease-in-out infinite alternate; }
+  .btn { font: 600 1.05rem Fraunces, serif; padding: 15px 36px; margin: 8px; border: 0; border-radius: 50px; background: #fdf1dc; color: #16224a; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 24px #fdf1dc55; }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .4; pointer-events: none; }
+  .leaving { opacity: 0; transform: scale(.94); transition: .6s; pointer-events: none; }
+  body { transition: color .6s; }
+  body.date { background: radial-gradient(circle at 50% 30%, #9c2340, #3d0a1c 80%); }
+  .panel { max-width: 420px; margin: 4vh auto; padding: 24px 16px; background: #fffaf8; border-radius: 20px; box-shadow: 0 12px 40px #a0305026; }
+  .panel h2 { color: #a3164a; margin-bottom: 10px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
+  .nav button, .grid button { font: inherit; border: 1px solid transparent; background: none; color: inherit; border-radius: 30px; padding: 8px 0; cursor: pointer; }
+  .nav button { width: 44px; font-size: 1.6rem; }
+  .grid { display: grid; gap: 6px; margin-bottom: 14px; }
+  .seven { grid-template-columns: repeat(7, 1fr); }
+  .four { grid-template-columns: repeat(4, 1fr); font-size: .85rem; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .four button { border-color: #ecc; }
+  .two button { padding: 18px 0; border-radius: 14px; background: #fbeef1; }
+  .grid button:hover, .nav button:hover { background: #f6d3dc; }
+  .grid button[aria-pressed="true"] { background: #cc1f5e; color: #fff; }
+  .grid button:disabled, .nav button:disabled { opacity: .25; pointer-events: none; }
+  .btn.pink { background: #cc1f5e; color: #fff; }
+  #summary { font-size: 1.15rem; line-height: 2.2; white-space: pre-line; }
+  #closing { margin: 18px 0; }
+  .panel { color: #3d1a26; border: 9px solid transparent; background: linear-gradient(#fffaf0, #fffaf0) padding-box,
+           repeating-linear-gradient(45deg, #c8203f 0 12px, #fff 12px 24px) border-box; box-shadow: 0 0 40px #ffd86b55; }
+  .panel::before { content: "● ● ● ● ● ● ●"; display: block; letter-spacing: 6px; color: #1f6b4a; text-shadow: 0 0 8px #ffd86b; margin-bottom: 10px; }
+  .panel h2 { color: #b3173a; }
+  .yes { font: 700 1.7rem Caveat, cursive; color: #1f6b4a; }
+  .two button { padding: 16px 6px; font-size: .92rem; border: 2px solid #1f6b4a33; background: #fff; }
+  .grid button[aria-pressed="true"], .btn.pink { background: #b3173a; color: #fff; }
+  #other { width: 100%; font: inherit; font-size: 1rem; padding: 14px; margin-bottom: 8px; border: 2px dashed #1f6b4a88; border-radius: 14px; background: #fff; }
+  #hearts { display: none; }
+  body.date #hearts { display: block; }
+  #hearts span { position: fixed; bottom: -40px; color: #ffc2cf; pointer-events: none; animation: float linear infinite; }
+  @keyframes float { to { transform: translateY(-115vh) rotate(30deg); } }
+  .card { background: #fffaf0; padding: 14px; max-height: 76vh; max-height: 76dvh; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 20px 50px #000a; }
+  .card img, .card .empty { width: 100%; height: 38vh; object-fit: contain; }
+  .card h2 { margin: 10px 0; }
+  .card .note { text-align: left; font-size: 1.45rem; overflow-wrap: anywhere; }
+  .gift { font-size: 6rem; animation: sway .4s ease-in-out infinite alternate; }
+  .confetti { position: fixed; top: -30px; animation: drop 3s linear forwards; pointer-events: none; }
+  @keyframes drop { to { transform: translateY(110vh) rotate(500deg); } }
+  text { font: 600 11px Fraunces, serif; fill: #fff; text-anchor: middle; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none !important; } canvas { display: none; } }
+</style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <section id="intro">
+    <svg class="bauble" viewBox="0 0 80 130" fill="none" stroke="#e9c46a" stroke-width="1.5">
+      <path d="M40 0V52"/><rect x="33" y="52" width="14" height="10"/><circle cx="40" cy="92" r="30"/><path d="M14 80Q40 96 66 80M14 104Q40 120 66 104"/>
+    </svg>
+    <h1>Merry Christmas, Dum Dum!</h1>
+    <p>I hung our year on a tree, one ornament for every month.<br>Would you like to see our memories?</p>
+    <button class="btn" id="start">Open</button>
+  </section>
+  <section id="tree-page" hidden>
+  <h1 id="title"></h1>
+  <p id="hint" aria-live="polite">Start with January at the top and work your way down.</p>
+
+  <svg id="tree" viewBox="0 0 400 500">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffe6a8"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="pine" x2="0" y2="1"><stop offset="0" stop-color="#2f8a63"/><stop offset="1" stop-color="#0d3f34"/></linearGradient>
+    </defs>
+    <ellipse cx="200" cy="470" rx="210" ry="28" fill="#dbe7ff"/>
+    <rect x="180" y="420" width="40" height="50" fill="#5d3b28"/>
+    <g id="leaves"></g>
+    <g id="star" tabindex="0" role="button" aria-label="Open the letter">
+      <g id="rays" stroke="#ffe07a" stroke-width="2"><path d="M200 0V104M148 52H252M163 15L237 89M237 15L163 89"/></g>
+      <polygon points="200,22 209,42 231,44 214,59 219,81 200,69 181,81 186,59 169,44 191,42"/>
+    </g>
+  </svg>
+  </section>
+
+  <section id="when" class="panel" hidden>
+    <p class="yes">I knew you’d say yes! ♥</p>
+    <h2>So... when are you free?</h2>
+    <p>Pick a day and a time.</p><div class="nav"><button id="prev" aria-label="Previous month">‹</button><b id="month"></b><button id="next" aria-label="Next month">›</button></div>
+    <div id="days" class="grid seven"></div>
+    <div id="times" class="grid four"></div>
+    <button class="btn pink" id="set" disabled>Set the date</button>
+  </section>
+  <section id="food" class="panel" hidden>
+    <h2>What are we feeling?</h2>
+    <p>Pick as many as you like.</p>
+    <div id="foods" class="grid two"></div>
+    <input id="other" maxlength="80" placeholder="Something else? Type it here" aria-label="Your own idea">
+    <button class="btn pink" id="done" disabled>Next</button>
+  </section>
+  <section id="yay" class="panel" hidden>
+    <h2>Yay!! 💖</h2>
+    <p id="summary"></p>
+    <p id="closing"></p>
+    <button class="btn pink" id="send">Send this to me</button>
+  </section>
+  <div id="hearts" aria-hidden="true"></div>
+
+  <dialog id="popup">
+    <div id="content"></div>
+    <button class="close">Close</button>
+  </dialog>
+
+<script>
+const theirName = "Dum Dum";
+const memories = [
+  { month: "January", photo: "photos/1.jpeg", letter: `Our First Date in January.
+  
+Tanda mo pa ba ito? This was one of our first date in January.
+
+Noong time na ito, kakatapos lang namin sa work immersion and pauwi ka na rin, so naisip kong magkita tayo:)
+  
+It was a simple date, pero para sa'kin naman, every date with you feels special. Kumain tayo sa Mcdo. 
+
+Tanda ko pa nga suot mo 'yung jacket ko kahit makapal. Iyon yung sinusuot ko sa work immersion kasi sobrang lamig sa loob. 
+
+Noong pauwi na tayo, ibinili kita ng spanish bread sa gemini.
+  
+I know nothing much happened, but I still remember it like it was yesterday. 
+
+I wish we could see each other often like we used to.` },
+  { month: "February", photo: "photos/2.jpeg", letter: `Valentine's Day:)
+
+This year's Valentine's Day was very special to me kasi it was the first time I have ever received flowers.
+
+Actually, nagulat ako kasi binigyan mo ako ng flowers kahit na wala naman akong sinasabi, but I really appreciate it.
+
+In fact, nandoon nga yung bulaklak ngayon sa container ng lahat ng mga ibinigay mo sa akin ever.
+
+It was really special. Hindi ko alam kung bakit pero parang nagiging mas masarap iyong pagkain natin kapag kasama kita eh.
+
+I really love na tanggap mo ako kahit hindi ganoon karami iyong nabibili ko para sayo. Kahit sa pagkain. I know you deserve better and I am trying my best to give you the best life kahit wala pa akong trabaho.
+
+One day.` },
+  { month: "March", photo: "photos/3.jpeg", letter: `Shopping Time.
+
+This was when we were looking for some clothes you'll wear on your birthday. Tanda ko, dalawa pinagpipilian mo non and you chose this one.
+
+This one suited you the most and although hindi yan 'yung sinuot mo noong birthday mo, I still enjoyed the time we spent together.
+
+You even helped me pick clothes to try on. Hindi ako sanay mag-ukay and I don't really have an idea kung anong bagay sa akin but since you were there, it made things easier for me:)` },
+  { month: "April", photo: "photos/4.jpeg", letter: `Your Graduation Day!
+
+This photo was taken during your graduation day (obvious ba hehe). Ang awkward ng smile ko ritooo anlala.
+
+Si Clyde nag-take ng picture na ito and tanda ko medyo nahihiya pa ako tapos sabi pa niya na lumapit pa ako sayo.
+
+Kinilig din ako noong nag-post ka sa IG noon. Nagulat ako nung nakita kong nandun yung picture natin sa dulo AAAAAA.
+
+Anywayss, I was so proud of you that time. It's a shame hindi tayo nakapag-celebrate, but still, I am proud of you dum:)` },
+  { month: "May", photo: "photos/5.jpeg", letter: `Casual date lang ito sa park, pero isa na naman 'to sa mga ayaw kong makalimutan.
+
+Kumain din tayo sa Mcdo. Umorder ka ng dalawang pepper steak with rice, tapos syempre hindi mawawala ang favorite mong curly fries. 
+
+Tinry din natin 'yung bagong McFlurry flavor, strawberry matcha.
+
+Simple lang, pero basta ikaw kasama ko, okay na okay na ako` },
+  { month: "June", photo: "photos/6.jpeg", letter: `EyeEYeyEy
+
+Galing tayo nitong Lipa kasi pinasa mo 'yung documents na kailangan para sa school mo.
+
+We went to Jollibee after that and tanda ko napagod tayo sa byahe. Inutusan ka rin ng ate mo na umorder sa Jollibee tapos sabi pa niya pupunta siya. Eh nandon pa tayo, kaya nag-panic ka, ako naman, lumabas na tapos sabi mo nag-order na lng pala siya sa app and ipick-up na lang natin.
+
+After that hinatid na kita sa inyo.` },
+  { month: "July", photo: "photos/7.jpeg", letter: `Ramen Date!
+  
+Kumain tayo ng ramen sa Mr. Ramyun, well actually, nagpunta rin tayonog QQ mart pero andaming tao kaya dito na sa Mr. Ramyun na lang.
+
+Nag-Jollibee pa tayo for dinner, tapos tumambay sa park. Sulit talaga basta kasama kita
+
+Tanda ko pa 'yung cute mong hairstyle nung nakain tayo. Bagay na bagay sayo AAAAAA. Kain po team ryzza HAHAHAHAHAHA
+
+I took this picture nung nasa tapat tayo ng Antigua and arghh sobrang cute mo.
+
+Definitely one of the funnest date. 10/10.` },
+  { month: "August", photo: "photos/8.jpeg", letter: `We met again:)
+  
+Ang tagal nating hindi nagkita nito, kaya noong binisita kita, kitang-kita ko kung gaano ka ka-excited at kasaya. Napatalon ka pa nga sa akin. Hehe gulat ako noon.
+
+Naka-green ka noon and it really suited you.
+
+Kumain tayo sa Jollibee noon and after that tanda ko nag-order tayo ng kape doon sa coffee shop na malapit sa inyo. Sabi mo pa ang mahal. Nag-picture pa tayo nung pose na may straw yung pang story dapat.
+
+After that, nag-record tayo ng pinapa-record mong vid for school and tumambay na tayo doon sa likod ng dorm niyo.
+
+I went home that day with a grin on my face, pero at the same time, nakakalungkot since bitin yung araw natin.` },
+  { month: "September", photo: "photos/9.jpeg", letter: `I went to your dorm.
+  
+Noong time na ito, may sakit ka so I visited your dorm kasi wala namang tao. Tanda ko marami kang ginagawa. Isa na doon yung parang board ba yun (limot ko na) and I helped you.
+
+May dumating kang kadorm and sobrang tahimik natin gawa nung may-ari hhfhsdf. 
+
+Anyways, we ordered Jollibee and buti naman nakaalis ako nung nawala na yung may-ari.` },
+  { month: "October", photo: "photos/10.jpeg", letter: `You visited my dorm.
+  
+This time, ikaw naman ang bumisita sa dorm ko and I remember, naghanda ako ng Bicol Express non kasi sabi mo nag-ccrave ka non. I'm really glad you liked my cooking.
+
+After that akala ko uuwi ka na, but hindi eh. Sabi mo doon ka tutulog and nung una hesitant pa ako kasi may mga kasama tayo, pero since gusto ko rin naman, dun ka na natulog.
+
+We watched movies until maging late na and we went to bed.
+
+Then, alam mo na kung anong nangyari;)` },
+  { month: "November", photo: "photos/11.jpg", letter: `KTV Date!
+  
+Nagpunta ako sa inyo and we went to SM. Tanda ko parang nagliligawan lang tayo doon sa KTV room HAHAHAHA.
+
+Pagkatapos, kumain tayo sa Chowking. Pareho tayong nag-chao fan, pero steamed 'yung akin at fried yung sayo.
+
+It was really fun. Kumain din tayo doon sa parang food court ng supermarket ng SM and then we went home na.` },
+  { month: "December", photo: "photos/12.jpeg", letter: `Big Day!
+  
+Finally, nakapag-tagaytay tayoooo lesgoooo.
+
+Nakakapagod? Oo, pero worth it kasi kasama kitaaa wohoo.
+
+Andami nating sinakyan, pwede palang isang van na lang diretso don hayss HAHA.
+
+Anyways, I still remember that day like it was yesterday. I mean, kahit naman siguro ikaw, hindi mo malilimutan yun.
+
+Sayang lang kasi hindi tayo nakapag-skyranch:(
+
+Pero alam ko namang may next time pa:)
+
+Para tayong live-in couple nun. Ganon pala yung pakiramdam, sana hindi na natapos.
+
+Sayang hindi rin tayo nakapag-swimming
+
+Hayaan mo, next time, gagawin natin lahat ng hindi natin nagawa noon.
+
+Dito na rin nagtatapos ang letter ko so uhm, hindi ko na pahahabain pa lalo.
+
+Merry Christmas, Victoria!
+
+We went through so much this year, but heto pa rin tayo. I couldn't have gotten this far without you. I mean, you're basically a part of me now.
+
+I know you already know that I know and you know that I love you so much. I wish us both a good health and wealth in the next year.
+
+I LOVE YOU SO MUCH MY DEARR MWAAA
+
+Yours only,
+Humphrey` }
+];
+const surpriseQuestion = "I have one more present for you. Would you like it?";
+const times = ["12:00 PM","1:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM","6:00 PM","7:00 PM"];
+const foods = ["🍽️ Dinner at any restaurant you like","🍰 Treats at Rodolfo","🌃 Coffee Date at Brewed by Chandon","🎬 Movie at SM","🧺 Date at Perez Park"];
+const closingLine = "I can't wait to see you!";
+// ===============================
+
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+function add(parent, tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return parent.appendChild(el);
+}
+$("title").textContent = "For you, " + theirName;
+
+// Tree: four layers (top y, bottom y, half width), bottom drawn first
+const leaves = $("leaves");
+[[260,440,175],[195,355,145],[130,275,115],[70,190,82]].forEach(([top, bot, w]) => {
+  let d = `M200 ${top} Q${200+w*.4} ${bot-45} ${200+w} ${bot}`;
+  for (let i = 1; i <= 6; i++) d += `Q${200+w-(i-.5)*w/3} ${bot+24} ${200+w-i*w/3} ${bot}`;
+  d += `Q${200-w*.4} ${bot-45} 200 ${top}Z`;
+  add(leaves, "path", { d, fill: "url(#pine)" });
+  for (let i = 0; i < 170; i++) { // needles
+    const t = Math.sqrt(Math.random()), x = 200 + rand(-1, 1) * w * t * .85, y = top + (bot - top) * t;
+    add(leaves, "path", { d: `M${x} ${y}l${x < 200 ? -7 : 7} ${rand(4, 10)}`, stroke: Math.random() < .5 ? "#4cae7e" : "#0b362c", "stroke-width": 1.5 });
+  }
+  // garland with twinkling lights
+  const x1 = 200 - w*.7, x2 = 200 + w*.6, y1 = bot - 38, y2 = bot - 14;
+  add(leaves, "path", { d: `M${x1} ${y1}Q200 ${bot+14} ${x2} ${y2}`, fill: "none", stroke: "#e9c46a", "stroke-width": 2 });
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8, x = (1-t)**2*x1 + 2*(1-t)*t*200 + t*t*x2, y = (1-t)**2*y1 + 2*(1-t)*t*(bot+14) + t*t*y2;
+    const c = add(leaves, "circle", { cx: x, cy: y, r: 4, class: "light", fill: ["#ffd86b","#ff7b7b","#8fd8ff"][i % 3] });
+    c.style.animationDelay = rand(-2, 0) + "s";
+  }
+});
+
+// Gifts
+[[88,428,52,"#c93b4f"],[132,446,36,"#3d7bd9"],[258,440,42,"#8b55c9"]].forEach(([x, y, s, c]) => {
+  add(leaves, "rect", { x, y, width: s, height: s*.8, rx: 3, fill: c });
+  add(leaves, "path", { d: `M${x+s/2} ${y}v${s*.8}M${x} ${y+s*.3}h${s}M${x+s/2} ${y}q-18 -18 0 -3q18 -15 0 3`, stroke: "#ffe3a0", "stroke-width": 4, fill: "none" });
+});
+
+// Canvas: snow and sparkle bursts
+const canvas = $("sky"), ctx = canvas.getContext("2d");
+const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+addEventListener("resize", resize); resize();
+const snow = Array.from({ length: 110 }, () => ({ x: rand(0, 1), y: rand(0, 1), r: rand(1, 3.5) }));
+let sparks = [];
+function burst(x, y, n) {
+  for (let i = 0; i < n; i++) sparks.push({ x, y, vx: rand(-5, 5), vy: rand(-7, 3), life: 1, hue: rand(30, 55) });
+}
+(function draw(time) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#fffc";
+  snow.forEach(f => {
+    f.y = (f.y + f.r * .0004) % 1;
+    ctx.beginPath();
+    ctx.arc(f.x * canvas.width + Math.sin(time / 1000 + f.r * 9) * 15 || 0, f.y * canvas.height, f.r, 0, 7);
+    ctx.fill();
+  });
+  sparks = sparks.filter(p => p.life > 0);
+  sparks.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += .15; p.life -= .015;
+    ctx.fillStyle = `hsla(${p.hue},100%,70%,${p.life})`;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  });
+  requestAnimationFrame(draw);
+})(0);
+
+// Popups
+const popup = $("popup"), opened = new Set();
+function show(html, from) {
+  const r = from.getBoundingClientRect();
+  popup.style.setProperty("--dx", r.x + r.width / 2 - innerWidth / 2 + "px");
+  popup.style.setProperty("--dy", r.y + r.height / 2 - innerHeight / 2 + "px");
+  $("content").innerHTML = html;
+  popup.showModal();
+}
+popup.querySelector(".close").onclick = () => popup.close();
+popup.onclose = () => {
+  if (opened.size === memories.length && !$("star").classList.contains("lit")) {
+    $("star").classList.add("lit");
+    $("hint").textContent = "You lit the star! Tap it to see your surprise again.";
+    const r = $("star").querySelector("polygon").getBoundingClientRect();
+    burst(r.x + r.width / 2, r.y + r.height / 2, 160);
+    setTimeout(askSurprise, 1800);
+  }
+};
+function clickable(el, action) {
+  el.onclick = action;
+  el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); action(); } };
+}
+
+// Page changes: fade out, then show the next one
+function go(id) {
+  const current = document.querySelector("section:not([hidden])");
+  current.classList.add("leaving");
+  setTimeout(() => {
+    current.hidden = true;
+    current.classList.remove("leaving");
+    $(id).hidden = false;
+    document.body.classList.toggle("date", ["when", "food", "yay"].includes(id));
+    scrollTo(0, 0);
+  }, 600);
+}
+
+function askSurprise() {
+  if (popup.open) return;
+  show(`<div class="card"><p class="note"></p><button class="btn pink">Yes, please!</button></div>`, $("star"));
+  popup.querySelector(".note").textContent = surpriseQuestion;
+  popup.querySelector(".card .btn").onclick = () => { popup.close(); go("when"); };
+}
+
+// Date planner
+const today = new Date(); today.setHours(0, 0, 0, 0);
+let view = new Date(today.getFullYear(), today.getMonth(), 1);
+const pick = { foods: new Set() };
+const check = () => {
+  $("set").disabled = !(pick.day && pick.time);
+  $("done").disabled = !(pick.foods.size || $("other").value.trim());
+};
+function option(parent, label, key, value) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.setAttribute("aria-pressed", key !== "foods" && pick[key] === value);
+  b.onclick = () => {
+    if (key === "foods") {
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on);
+      on ? pick.foods.add(value) : pick.foods.delete(value);
+    } else {
+      parent.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      pick[key] = value;
+    }
+    check();
+  };
+  return parent.appendChild(b);
+}
+function calendar() {
+  const y = view.getFullYear(), m = view.getMonth(), box = $("days");
+  $("month").textContent = view.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  $("prev").disabled = view <= today;
+  box.innerHTML = ["Su","Mo","Tu","We","Th","Fr","Sa"].map(d => `<small>${d}</small>`).join("") + "<i></i>".repeat(view.getDay());
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const date = new Date(y, m, d);
+    const label = date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    option(box, d, "day", label).disabled = date < today;
+  }
+}
+$("prev").onclick = () => { view.setMonth(view.getMonth() - 1); calendar(); };
+$("next").onclick = () => { view.setMonth(view.getMonth() + 1); calendar(); };
+calendar();
+times.forEach(t => option($("times"), t, "time", t));
+foods.forEach(f => option($("foods"), f, "foods", f));
+$("other").oninput = check;
+$("set").onclick = () => go("food");
+const chosen = () => [...pick.foods, $("other").value.trim()].filter(Boolean);
+$("done").onclick = () => {
+  $("summary").textContent = `📅 ${pick.day}\n⏰ ${pick.time}\n♥ ${chosen().join("\n♥ ")}`;
+  $("closing").textContent = closingLine;
+  go("yay");
+};
+$("send").onclick = async () => {
+  const text = `It's a date! ${pick.day}, ${pick.time}: ${chosen().join(", ")}`;
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text); $("send").textContent = "Copied! Now paste it to me"; }
+  } catch (e) {
+    if (e.name !== "AbortError") $("send").textContent = "Please screenshot this for me";
+  }
+};
+for (let i = 0; i < 14; i++) {
+  const h = document.createElement("span");
+  h.textContent = i % 2 ? "❄" : "♥";
+  h.style.cssText = `left:${rand(0, 95)}vw;font-size:${rand(14, 34)}px;animation-duration:${rand(7, 14)}s;animation-delay:${-rand(0, 12)}s`;
+  $("hearts").appendChild(h);
+}
+
+// Twelve ornaments, January at the top
+const spots = [[200,120],[173,174],[229,180],[145,240],[200,232],[258,246],[120,318],[184,306],[260,312],[95,398],[200,384],[300,398]];
+const colors = ["#e63950","#d98a12","#2f7fd6","#8e4cd0","#d9468f","#1a9e92"];
+memories.forEach((m, i) => {
+  const place = add($("tree"), "g", { transform: `translate(${spots[i]})` });
+  const orn = add(place, "g", { class: "orn", tabindex: 0, role: "button", "aria-label": m.month });
+  const sway = add(orn, "g", { class: "sway" });
+  sway.style.transformOrigin = "0px -30px";
+  sway.style.animationDelay = -i * .6 + "s";
+  const g = add(sway, "g", { class: "grow" });
+  add(g, "circle", { r: 28, class: "halo" });
+  add(g, "rect", { x: -5, y: -23, width: 10, height: 7, fill: "#e9c46a" });
+  add(g, "circle", { r: 18, fill: colors[i % 6] });
+  add(g, "ellipse", { cx: -7, cy: -10, rx: 5, ry: 2.5, fill: "#fffc", transform: "rotate(-35 -7 -10)" });
+  add(g, "text", { y: 4 }).textContent = m.month.slice(0, 3);
+  clickable(orn, () => {
+    const r = orn.getBoundingClientRect();
+    burst(r.x + r.width / 2, r.y + r.height / 2, 35);
+    show(`<div class="card"><img src="${m.photo}" alt="Us in ${m.month}"
+      onerror="this.outerHTML='<div class=empty>Add ${m.photo}</div>'"><h2>${m.month}</h2><p class="note"></p></div>`, orn);
+    popup.querySelector(".note").textContent = m.letter;
+    popup.querySelector(".card").scrollTop = 0;
+    orn.classList.add("opened");
+    opened.add(i);
+    $("hint").textContent = `${opened.size} of ${memories.length} memories opened`;
+  });
+});
+
+clickable($("star"), () => {
+  if (opened.size < memories.length) $("hint").textContent = "Open all 12 months to light the star.";
+  else askSurprise();
+});
+$("start").onclick = () => go("tree-page");
+</script>
+</body>
+</html>
